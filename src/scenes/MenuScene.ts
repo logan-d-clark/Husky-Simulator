@@ -79,16 +79,18 @@ export class MenuScene extends Phaser.Scene {
     // resume() from a Phaser handler is no longer inside the gesture's call
     // stack. Chrome/Firefox accept that (sticky activation); WebKit does not, so
     // also unlock from a native listener the first time anything is pressed.
-    const unlock = () => {
-      audio.resume();
-      audio.startMusic('theme');
-    };
+    // These MUST only unlock the context, never choose what plays. `once` fires
+    // per listener, so unlocking with a click leaves the keydown one armed for
+    // the rest of the session — it goes off on the player's first movement key,
+    // by which point the menu is long gone and the scene that owns the music is
+    // GameScene. Starting a track from here restarted the menu theme over the
+    // in-game bed.
+    const unlock = () => audio.resume();
     document.addEventListener('pointerdown', unlock, { once: true });
     document.addEventListener('keydown', unlock, { once: true });
-    // Queue the theme now too: a context that is still suspended keeps its clock
-    // frozen, so the opening bars simply wait there and play the instant the
-    // first gesture unlocks it. Returning from the game hits this path with the
-    // context already live.
+    // Starting the theme is this scene's business, and only on entry. The
+    // scheduler idles harmlessly while the context is suspended and picks up on
+    // its own once a gesture unlocks it, so this is the only call needed.
     audio.startMusic('theme');
 
     this.button(cx, layout.startY, 240, 56, 'Start', true, () => {
