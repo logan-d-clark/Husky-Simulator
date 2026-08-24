@@ -88,3 +88,34 @@ describe('AffectionSystem', () => {
     });
   });
 });
+
+describe('difficulty scales pee, and only pee', () => {
+  it('charges pee against the scaled sensitivity', () => {
+    const o = new Owner(data({ affection: 50, sensitivity: 2 }), 2);
+    AffectionSystem.applyAction(o, 'pee');
+    expect(o.affection).toBeCloseTo(50 - config.PEE_COST * 4);
+  });
+
+  it("leaves poop on the household's own sensitivity", () => {
+    // The harder levels make lawns touchier about pee specifically. Poop is
+    // already rationed by the poop channel filling slowly; scaling both would
+    // be one lever pretending to be two.
+    const plain = new Owner(data({ affection: 50, sensitivity: 2 }));
+    const harsh = new Owner(data({ affection: 50, sensitivity: 2 }), 2);
+    AffectionSystem.applyAction(plain, 'poop');
+    AffectionSystem.applyAction(harsh, 'poop');
+    expect(harsh.affection).toBe(plain.affection);
+  });
+
+  it('leaves the streets indifferent at any level', () => {
+    // Owner 0 (public) has sensitivity 0, and no multiplier can make a
+    // pavement care — scaling zero has to stay zero.
+    const street = new Owner(data({ id: 0, sensitivity: 0, affection: 10 }), 4);
+    AffectionSystem.applyAction(street, 'pee');
+    expect(street.affection).toBe(10);
+  });
+
+  it('is unscaled by default, so every non-difficulty caller is unaffected', () => {
+    expect(new Owner(data({ sensitivity: 3 })).peeSensitivity).toBe(3);
+  });
+});

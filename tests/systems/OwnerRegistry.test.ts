@@ -73,3 +73,19 @@ describe('OwnerRegistry', () => {
     expect(map.tiles[0][0].foodPresent).toBe(true);
   });
 });
+
+describe('OwnerRegistry pee sensitivity', () => {
+  it("applies the round's multiplier to every household, poop untouched", () => {
+    const plain = new OwnerRegistry();
+    const harsh = new OwnerRegistry(2);
+    expect(harsh.all().length).toBe(plain.all().length);
+    for (const o of harsh.all()) {
+      expect(o.peeSensitivity, o.name).toBe(plain.get(o.id).sensitivity * 2);
+      expect(o.sensitivity, o.name).toBe(plain.get(o.id).sensitivity);
+    }
+  });
+
+  it('defaults to the unscaled figures', () => {
+    for (const o of new OwnerRegistry().all()) expect(o.peeSensitivity, o.name).toBe(o.sensitivity);
+  });
+});

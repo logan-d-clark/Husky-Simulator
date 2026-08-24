@@ -170,7 +170,7 @@ export class GameScene extends Phaser.Scene {
     // Reset ALL per-run state up front. Phaser's scene.start() re-runs create()
     // but does NOT reset class fields to their declared initial values, so every
     // mutable field touched during a run must be explicitly reassigned here.
-    this.ownerRegistry = new OwnerRegistry();
+    this.ownerRegistry = new OwnerRegistry(getDifficultySettings(this.difficulty).peeSensitivityMultiplier);
     this.held = { up: false, down: false, left: false, right: false };
     this.moving = false;
     this.chiMoving = false;
@@ -222,6 +222,10 @@ export class GameScene extends Phaser.Scene {
     // Shut the gate AFTER renderMap: drawFences runs once and keeps no
     // references, so a gate drawn by it could never be removed.
     this.shutGate();
+    // A level with no reprieve does not pen him at all. Letting the countdown
+    // do it would leave the gate visibly shut for the opening second and fire
+    // openGate's "he's out" cue over the start of the round.
+    if (!this.gateHeld && this.gateSecondsLeft <= 0) this.openGate(false);
 
     this.husky = new Husky();
     const p = this.grid.tileToPixel(this.husky.tile);
@@ -791,11 +795,11 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private openGate() {
+  private openGate(announce = true) {
     setGate(this.map, false);
     for (const s of this.gateSprites) s.destroy();
     this.gateSprites = [];
-    audio.play('banditTreat'); // he's out — announce the mode he leaves home in
+    if (announce) audio.play('banditTreat'); // he's out — announce the mode he leaves home in
   }
 
   /** True while Bandit is still penned in the Grumbles' yard. */
