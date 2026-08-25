@@ -8,8 +8,10 @@ import { canFoulTile, type RelieveTarget, type WasteChannel } from './AISystem';
 
 export class OwnerRegistry {
   private byId = new Map<number, Owner>();
-  constructor() {
-    for (const d of OWNERS) this.byId.set(d.id, new Owner(d));
+  /** `sensitivityMultiplier` comes from the round's difficulty; the default
+   *  keeps every existing caller (and the tutorial) on the unscaled figures. */
+  constructor(sensitivityMultiplier = 1) {
+    for (const d of OWNERS) this.byId.set(d.id, new Owner(d, sensitivityMultiplier));
   }
   get(id: number): Owner {
     const o = this.byId.get(id);
