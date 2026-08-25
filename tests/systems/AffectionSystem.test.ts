@@ -89,22 +89,25 @@ describe('AffectionSystem', () => {
   });
 });
 
-describe('difficulty scales pee, and only pee', () => {
+describe('difficulty scales what mess costs', () => {
   it('charges pee against the scaled sensitivity', () => {
     const o = new Owner(data({ affection: 50, sensitivity: 2 }), 2);
     AffectionSystem.applyAction(o, 'pee');
     expect(o.affection).toBeCloseTo(50 - config.PEE_COST * 4);
   });
 
-  it("leaves poop on the household's own sensitivity", () => {
-    // The harder levels make lawns touchier about pee specifically. Poop is
-    // already rationed by the poop channel filling slowly; scaling both would
-    // be one lever pretending to be two.
-    const plain = new Owner(data({ affection: 50, sensitivity: 2 }));
-    const harsh = new Owner(data({ affection: 50, sensitivity: 2 }), 2);
-    AffectionSystem.applyAction(plain, 'poop');
-    AffectionSystem.applyAction(harsh, 'poop');
-    expect(harsh.affection).toBe(plain.affection);
+  it('charges poop against the same scaled sensitivity', () => {
+    const o = new Owner(data({ affection: 50, sensitivity: 2 }), 2);
+    AffectionSystem.applyAction(o, 'poop');
+    expect(o.affection).toBeCloseTo(50 - config.POOP_COST * 4);
+  });
+
+  it('hits both channels equally — finicky about one is finicky about the other', () => {
+    const peed = new Owner(data({ affection: 50, sensitivity: 3 }), 1.5);
+    const pooped = new Owner(data({ affection: 50, sensitivity: 3 }), 1.5);
+    AffectionSystem.applyAction(peed, 'pee');
+    AffectionSystem.applyAction(pooped, 'poop');
+    expect(peed.affection).toBeCloseTo(pooped.affection);
   });
 
   it('leaves the streets indifferent at any level', () => {
@@ -112,10 +115,11 @@ describe('difficulty scales pee, and only pee', () => {
     // pavement care — scaling zero has to stay zero.
     const street = new Owner(data({ id: 0, sensitivity: 0, affection: 10 }), 4);
     AffectionSystem.applyAction(street, 'pee');
+    AffectionSystem.applyAction(street, 'poop');
     expect(street.affection).toBe(10);
   });
 
   it('is unscaled by default, so every non-difficulty caller is unaffected', () => {
-    expect(new Owner(data({ sensitivity: 3 })).peeSensitivity).toBe(3);
+    expect(new Owner(data({ sensitivity: 3 })).sensitivity).toBe(3);
   });
 });

@@ -7,6 +7,8 @@ import {
   buildRelieveTargets,
 } from '../../src/systems/OwnerRegistry';
 import type { Food } from '../../src/entities/Food';
+import { OWNERS } from '../../src/data/owners';
+import { tolerancePips } from '../../src/ui/indicators';
 
 describe('OwnerRegistry', () => {
   it('provides owners by id', () => {
@@ -74,18 +76,26 @@ describe('OwnerRegistry', () => {
   });
 });
 
-describe('OwnerRegistry pee sensitivity', () => {
-  it("applies the round's multiplier to every household, poop untouched", () => {
-    const plain = new OwnerRegistry();
+describe('OwnerRegistry sensitivity scaling', () => {
+  it("applies the round's multiplier to every household", () => {
     const harsh = new OwnerRegistry(2);
-    expect(harsh.all().length).toBe(plain.all().length);
+    expect(harsh.all().length).toBe(OWNERS.length);
     for (const o of harsh.all()) {
-      expect(o.peeSensitivity, o.name).toBe(plain.get(o.id).sensitivity * 2);
-      expect(o.sensitivity, o.name).toBe(plain.get(o.id).sensitivity);
+      expect(o.sensitivity, o.name).toBe(OWNERS.find((d) => d.id === o.id)!.sensitivity * 2);
     }
   });
 
-  it('defaults to the unscaled figures', () => {
-    for (const o of new OwnerRegistry().all()) expect(o.peeSensitivity, o.name).toBe(o.sensitivity);
+  it('defaults to the unscaled data figures', () => {
+    for (const o of new OwnerRegistry().all()) {
+      expect(o.sensitivity, o.name).toBe(OWNERS.find((d) => d.id === o.id)!.sensitivity);
+    }
+  });
+
+  it('keeps the HUD tolerance meter honest about the level being played', () => {
+    // getOwnerInfo hands owner.sensitivity straight to tolerancePips, so a
+    // harsher level has to READ as less tolerant, not merely play that way.
+    const plain = new OwnerRegistry().get(7); // The Bakers
+    const harsh = new OwnerRegistry(2).get(7);
+    expect(tolerancePips(harsh.sensitivity)).toBeLessThan(tolerancePips(plain.sensitivity));
   });
 });

@@ -29,7 +29,7 @@ describe('difficulty registry', () => {
         'banditDelayMultiplier',
         'chiSpeedMultiplier',
         'fogOfWar',
-        'peeSensitivityMultiplier',
+        'sensitivityMultiplier',
         'subtitle',
       ]);
     }
@@ -40,7 +40,7 @@ describe('difficulty registry', () => {
     expect(s.subtitle).toBe('Normal');
     expect(s.chiSpeedMultiplier).toBe(2); // Bandit at half Blizzard's speed
     expect(s.fogOfWar).toBe(false);
-    expect(s.peeSensitivityMultiplier).toBe(1); // yards as tolerant as they ever were
+    expect(s.sensitivityMultiplier).toBe(1); // yards as tolerant as they ever were
     expect(banditDelaySeconds('puppy')).toBe(180); // three minutes
   });
 
@@ -89,12 +89,11 @@ describe('the ladder gets harder in one direction only', () => {
     expect(banditDelaySeconds('blizzlord')).toBe(0);
   });
 
-  it('makes every yard touchier about pee as the level rises', () => {
+  it('makes every yard touchier about mess as the level rises', () => {
     for (const [easier, harder] of pairs) {
-      expect(
-        getDifficultySettings(harder).peeSensitivityMultiplier,
-        `${harder} vs ${easier}`,
-      ).toBeGreaterThan(getDifficultySettings(easier).peeSensitivityMultiplier);
+      expect(getDifficultySettings(harder).sensitivityMultiplier, `${harder} vs ${easier}`).toBeGreaterThan(
+        getDifficultySettings(easier).sensitivityMultiplier,
+      );
     }
   });
 });

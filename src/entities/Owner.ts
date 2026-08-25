@@ -3,20 +3,18 @@ import type { OwnerData } from '../data/owners';
 export class Owner {
   id: number;
   affection: number;
+  /** How much a drop of mess — pee or poop — costs this household's affection.
+   *  The data figure scaled by the round's difficulty, baked in at construction
+   *  rather than threaded through every call site, because a registry is built
+   *  per round and the difficulty cannot change mid-round. */
   sensitivity: number;
-  /** Sensitivity to pee only — the household's own, scaled by the difficulty.
-   *  Baked in at construction rather than threaded through every pee call site,
-   *  because a registry is built per round and the difficulty cannot change
-   *  mid-round. Poop deliberately keeps the unscaled `sensitivity`. */
-  peeSensitivity: number;
   treatRateBase: number;
   name: string;
 
-  constructor(d: OwnerData, peeSensitivityMultiplier = 1) {
+  constructor(d: OwnerData, sensitivityMultiplier = 1) {
     this.id = d.id;
     this.affection = d.affection;
-    this.sensitivity = d.sensitivity;
-    this.peeSensitivity = d.sensitivity * peeSensitivityMultiplier;
+    this.sensitivity = d.sensitivity * sensitivityMultiplier;
     this.treatRateBase = d.treatRateBase;
     this.name = d.name;
   }

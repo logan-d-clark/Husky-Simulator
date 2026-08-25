@@ -170,7 +170,7 @@ export class GameScene extends Phaser.Scene {
     // Reset ALL per-run state up front. Phaser's scene.start() re-runs create()
     // but does NOT reset class fields to their declared initial values, so every
     // mutable field touched during a run must be explicitly reassigned here.
-    this.ownerRegistry = new OwnerRegistry(getDifficultySettings(this.difficulty).peeSensitivityMultiplier);
+    this.ownerRegistry = new OwnerRegistry(getDifficultySettings(this.difficulty).sensitivityMultiplier);
     this.held = { up: false, down: false, left: false, right: false };
     this.moving = false;
     this.chiMoving = false;
